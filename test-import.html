@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试导入数据结构</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            background-color: #1976D2;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>测试体重记录数据结构</h1>
+        
+        <h2>当前应用的记录结构</h2>
+        <p>请先在体重管理应用中添加一条记录，然后点击下面的按钮查看数据结构：</p>
+        <button class="btn" onclick="checkCurrentDataStructure()">查看当前数据结构</button>
+        <div id="current-structure" class="result"></div>
+        
+        <h2>测试JSON导入</h2>
+        <input type="file" id="test-import" accept=".json">
+        <button class="btn" onclick="testImport()">测试导入</button>
+        <div id="import-result" class="result"></div>
+    </div>
+    
+    <script>
+        // 查看当前数据结构
+        function checkCurrentDataStructure() {
+            const records = JSON.parse(localStorage.getItem('weightRecords') || '[]');
+            const resultDiv = document.getElementById('current-structure');
+            
+            if (records.length === 0) {
+                resultDiv.innerHTML = '<span class="error">当前没有记录，请先在应用中添加一条记录</span>';
+                return;
+            }
+            
+            resultDiv.innerHTML = `
+记录数量: ${records.length}<br>
+第一条记录结构:<br>
+${JSON.stringify(records[0], null, 2)}<br>
+<br>
+所有记录:<br>
+${JSON.stringify(records, null, 2)}
+            `;
+        }
+        
+        // 测试导入
+        function testImport() {
+            const fileInput = document.getElementById('test-import');
+            const resultDiv = document.getElementById('import-result');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = '<span class="error">请先选择要导入的JSON文件</span>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    resultDiv.innerHTML = `
+导入数据解析成功!<br>
+数据类型: ${typeof importedData}<br>
+是否为数组: ${Array.isArray(importedData)}<br>
+数据长度: ${Array.isArray(importedData) ? importedData.length : 'N/A'}<br>
+<br>
+数据内容:<br>
+${JSON.stringify(importedData, null, 2)}
+                    `;
+                    
+                    // 检查数据结构
+                    if (Array.isArray(importedData) && importedData.length > 0) {
+                        resultDiv.innerHTML += `<br><br>
+第一条记录结构:<br>
+${JSON.stringify(importedData[0], null, 2)}<br>
+<br>
+字段检查:<br>
+- date字段: ${'date' in importedData[0] ? '<span class="success">✓ 存在</span>' : '<span class="error">✗ 缺失</span>'}<br>
+- person字段: ${'person' in importedData[0] ? '<span class="success">✓ 存在</span>' : '<span class="error">✗ 缺失</span>'}<br>
+- time字段: ${'time' in importedData[0] ? '<span class="success">✓ 存在</span>' : '<span class="error">✗ 缺失</span>'}<br>
+- weight字段: ${'weight' in importedData[0] ? '<span class="success">✓ 存在</span>' : '<span class="error">✗ 缺失</span>'}<br>
+`;
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = `<span class="error">导入失败: ${error.message}</span>`;
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

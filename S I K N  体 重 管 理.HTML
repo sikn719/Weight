@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S I K N & 体 重 管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header"> 
+             <h1 > S & Y 体 重 管 理 </h1>      
+                    <p> 你 我 岁 岁 平 安</p>       
+                         <div class="header-info">        
+                            <div class="date-time-container">           
+                              <div id="current-date"></div>           
+                              <div id="holiday-info" class="holiday-info"></div>      
+                               <div id="current-time"></div>          
+                            </div> 
+                                    <div class="countdown-container">                   
+                                        <div id="spring-festival-countdown"></div>           
+                                        <div id="birthday-countdown-1"></div>            
+                                        <div id="birthday-countdown-2"></div>          
+                                    </div>   
+                        </div>     
+              <button class="settings-btn" id="settingsBtn">⚙️</button>
+         </div>
+        
+        <!-- 设置模态框 -->
+        <div class="modal" id="settingsModal">  
+            <div class="modal-content">   
+                 <h3>用户设置</h3>  
+                  <label for="username1">用户1名称:</label> 
+                   <input type="text" id="username1" maxlength="10" placeholder="请输入用户1名称"> 
+                    <label for="height1">用户1身高(cm):</label>  
+                    <input type="number" id="height1" min="100" max="220" step="0.1" placeholder="请输入身高">
+                    <label for="target1">用户1目标体重(kg):</label>  
+                    <input type="number" id="target1" min="30" max="150" step="0.1" placeholder="请输入目标体重"> 
+                    <label for="birthday1">用户1下一次生日时间:</label>  
+                    <input type="date" id="birthday1" placeholder="请选择下一次生日时间">  
+                    <label for="username2">用户2名称:</label>
+                    <input type="text" id="username2" maxlength="10" placeholder="请输入用户2名称"> 
+                    <label for="height2">用户2身高(cm):</label>  
+                    <input type="number" id="height2" min="100" max="220" step="0.1" placeholder="请输入身高"> 
+                    <label for="target2">用户2目标体重(kg):</label>  
+                    <input type="number" id="target2" min="30" max="150" step="0.1" placeholder="请输入目标体重"> 
+                    <label for="birthday2">用户2下一次生日时间:</label>
+                    <input type="date" id="birthday2" placeholder="请选择下一次生日时间">
+                
+                <!-- 新增用户隐藏功能 -->
+                <label for="hideUser1">隐藏用户1数据:</label>
+                <input type="checkbox" id="hideUser1">
+                <label for="hideUser2">隐藏用户2数据:</label>
+                <input type="checkbox" id="hideUser2">
+                <!-- 上传链接设置 -->
+                <label for="upload-link">上传链接地址:</label>
+                <input type="url" id="upload-link" placeholder="输入网页访问链接">
+                <!-- JSON体重数据指向链接设置 -->
+                <label for="json-link">JSON体重数据指向链接:</label>
+                <input type="url" id="json-link" placeholder="输入JSON体重数据网页访问链接">
+                <!-- 体重图表设置 -->
+                <label for="minWeight">体重最小值(kg):</label>
+                <input type="number" id="minWeight" min="30" max="150" step="0.1" placeholder="图表显示的最小体重">
+                <label for="maxWeight">体重最大值(kg):</label>
+                <input type="number" id="maxWeight" min="30" max="150" step="0.1" placeholder="图表显示的最大体重">
+                
+                <div class="modal-actions">   
+                  <button class="modal-btn cancel-btn" id="cancelSettings">取消</button> 
+                   <button class="modal-btn save-btn" id="saveSettings">保存</button>  
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- 数据统计部分 -->
+            <div class="stats-section">
+                    <h2>📊 体重统计</h2>
+                    <div class="stats-users-container">
+                        <div class="user-stats-section" id="user-stats-1">
+                            <h3 id="user-title-1"></h3>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-value person1" id="current-weight1">0.0</div>
+                                    <div class="stat-label" id="stat-label1"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person1" id="weight-change1">0.0</div>
+                                    <div class="stat-label" id="stat-label2"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person1" id="bmi1">0.0</div>
+                                    <div class="stat-status" id="bmi-status1"></div>
+                                    <div class="stat-label" id="stat-label3"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person1" id="target-remaining1">0.0</div>
+                                    <div class="stat-label" id="stat-label-target1"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user-stats-section" id="user-stats-2">
+                            <h3 id="user-title-2"></h3>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-value person2" id="current-weight2">0.0</div>
+                                    <div class="stat-label" id="stat-label4"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person2" id="weight-change2">0.0</div>
+                                    <div class="stat-label" id="stat-label5"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person2" id="bmi2">0.0</div>
+                                    <div class="stat-status" id="bmi-status2"></div>
+                                    <div class="stat-label" id="stat-label6"></div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value person2" id="target-remaining2">0.0</div>
+                                    <div class="stat-label" id="stat-label-target2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            <!-- 图表展示部分 -->
+            <div class="chart-section">
+                <h2>📈 体重变化趋势</h2>
+                <div class="chart-controls">
+                    <button id="show-all" class="active">显示所有数据</button>
+                    <button id="show-morning">仅显示早晨数据</button>
+                    <button id="show-evening">仅显示晚上数据</button>
+                    <button id="show-shn">仅显示SHN</button>
+                    <button id="show-yys">仅显示YYS</button>
+                    <button id="reset-chart">重置图表</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="weightChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 数据输入部分 -->
+            <div class="input-section">
+                <h2>📝 添加记录</h2>
+                <form id="weight-form" class="input-form">
+                    <div class="form-group">
+                        <label for="record-date">记录日期:</label>
+                        <input type="date" id="record-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="person">选择人员:</label>
+                        <select id="person" required>
+                            <option value="1">SHN</option>
+                            <option value="2">YYS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight-time">体重时间点:</label>
+                        <select id="weight-time" required>
+                            <option value="morning">早晨</option>
+                            <option value="evening">晚上</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">体重(kg):</label>
+                        <input type="number" id="weight" step="0.1" min="30" max="200" required>
+                    </div>
+                    
+                    <div class="meal-photos form-group">
+                        <label>餐食照片上传:</label>
+                        <div class="meal-container">
+                            <div class="meal-item">
+                                <h4>🍳 早餐</h4>
+                                <div class="file-upload">
+                                    <div class="file-upload-btn">选择早餐照片</div>
+                                    <input type="file" id="breakfast-photo" accept="image/*">
+                                </div>
+                                <div class="file-name" id="breakfast-name">未选择文件</div>
+                                <div class="preview-container" id="breakfast-preview"></div>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>🍽️ 午餐</h4>
+                                <div class="file-upload">
+                                    <div class="file-upload-btn">选择午餐照片</div>
+                                    <input type="file" id="lunch-photo" accept="image/*">
+                                </div>
+                                <div class="file-name" id="lunch-name">未选择文件</div>
+                                <div class="preview-container" id="lunch-preview"></div>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>🥗 晚餐</h4>
+                                <div class="file-upload">
+                                    <div class="file-upload-btn">选择晚餐照片</div>
+                                    <input type="file" id="dinner-photo" accept="image/*">
+                                </div>
+                                <div class="file-name" id="dinner-name">未选择文件</div>
+                                <div class="preview-container" id="dinner-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">保存记录</button>
+                </form>
+            </div>
+            
+            <!-- 数据表格部分 -->
+            <div class="table-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>📋 体重记录历史</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="export-data-btn" class="export-btn" style="padding: 8px 16px; background-color: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            💾 导出数据
+                        </button>
+                        <button id="import-data-btn" class="export-btn" style="padding: 8px 16px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            📂 导入数据
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                        <button id="export-images-btn" class="export-btn" style="padding: 8px 16px; background-color: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            📤 JSON体重数据
+                        </button>
+                        <button id="upload-data-btn" class="export-btn" style="padding: 8px 16px; background-color: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            📤 上传数据
+                        </button>
+                    </div>
+                </div>
+                <table class="weight-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>人员</th>
+                            <th>早晨体重(kg)</th>
+                            <th>晚上体重(kg)</th>
+                            <th>夜间消耗(kg)</th>
+                            <th>早餐</th>
+                            <th>午餐</th>
+                            <th>晚餐</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weight-table-body">
+                        <!-- JS 动态生成表格内容 -->
+                        <tr>
+                            <td colspan="9" style="text-align: center; color: #999; padding: 40px;">暂无记录，请先添加体重数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 运动记录输入部分 -->
+            <div class="input-section" style="border-left-color: #FF9800;">
+                <h2>🏃 添加运动记录</h2>
+                <form id="exercise-form" class="input-form">
+                    <div class="form-group">
+                        <label for="exercise-date">运动日期:</label>
+                        <input type="date" id="exercise-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exercise-person">选择人员:</label>
+                        <select id="exercise-person" required>
+                            <option value="1">SHN</option>
+                            <option value="2">YYS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="exercise-type">运动项目:</label>
+                        <input type="text" id="exercise-type" placeholder="例如：跑步、游泳、健身" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exercise-calories">消耗卡路里(kcal):</label>
+                        <input type="number" id="exercise-calories" step="1" min="0" max="10000" required>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="exercise-note">备注:</label>
+                        <textarea id="exercise-note" rows="3" placeholder="运动时长、强度等信息..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn" style="background: linear-gradient(135deg, #FF9800 0%, #FF5722 100%);">保存运动记录</button>
+                </form>
+            </div>
+            
+            <div class="table-section">
+                <h2>💪 运动记录历史</h2>
+                <table class="weight-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>人员</th>
+                            <th>运动项目</th>
+                            <th>消耗卡路里(kcal)</th>
+                            <th>备注</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="exercise-table-body">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #999; padding: 40px;">暂无运动记录，请先添加运动数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="image-modal">
+        <span class="close-modal" id="close-modal">&times;</span>
+        <img class="modal-content" id="modal-image">
+    </div>
+    
+    <script>
+        // 设置默认日期为今天
+        document.getElementById('record-date').valueAsDate = new Date();
+        
+        // 获取DOM元素
+        const weightForm = document.getElementById('weight-form');
+        const weightTableBody = document.getElementById('weight-table-body');
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const closeModal = document.getElementById('close-modal');
+        const breakfastPhoto = document.getElementById('breakfast-photo');
+        const lunchPhoto = document.getElementById('lunch-photo');
+        const dinnerPhoto = document.getElementById('dinner-photo');
+        const currentWeightEl1 = document.getElementById('current-weight1');
+const weightChangeEl1 = document.getElementById('weight-change1');
+const bmiEl1 = document.getElementById('bmi1');
+const bmiStatusEl1 = document.getElementById('bmi-status1');
+const targetRemainingEl1 = document.getElementById('target-remaining1');
+const currentWeightEl2 = document.getElementById('current-weight2');
+const weightChangeEl2 = document.getElementById('weight-change2');
+const bmiEl2 = document.getElementById('bmi2');
+const bmiStatusEl2 = document.getElementById('bmi-status2');
+const targetRemainingEl2 = document.getElementById('target-remaining2');
+const userTitleEl1 = document.getElementById('user-title-1');
+const userTitleEl2 = document.getElementById('user-title-2');
+        const showAllBtn = document.getElementById('show-all');
+        const showMorningBtn = document.getElementById('show-morning');
+        const showEveningBtn = document.getElementById('show-evening');
+        const showShnBtn = document.getElementById('show-shn');
+        const showYysBtn = document.getElementById('show-yys');
+        const resetChartBtn = document.getElementById('reset-chart');
+        
+        // 全局变量
+        let weightChart = null;
+        
+
+        
+        // 节假日判断函数
+        function getHolidayInfo(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const dateStr = `${month}-${day}`;
+            
+            const holidays = {
+                '1-1': '元旦',
+                '2-14': '情人节',
+                '3-8': '妇女节',
+                '3-12': '植树节',
+                '4-1': '愚人节',
+                '5-1': '劳动节',
+                '5-4': '青年节',
+                '6-1': '儿童节',
+                '7-1': '建党节',
+                '8-1': '建军节',
+                '9-10': '教师节',
+                '10-1': '国庆节',
+                '12-25': '圣诞节'
+            };
+            
+            // 特殊节日（根据年份变化）
+            if (year === 2024) {
+                if (month === 2 && day >= 10 && day <= 17) return '春节';
+                if (month === 4 && day === 4) return '清明节';
+                if (month === 6 && day === 10) return '端午节';
+                if (month === 8 && day === 15) return '中秋节';
+            }
+            
+            return holidays[dateStr] || '';
+        }
+        
+        // 根据时间生成问候语
+        function getGreetingByTime() {
+            const hour = new Date().getHours();
+            
+            if (hour >= 5 && hour < 7) {
+                return '早安！新的一天开始了';
+            } else if (hour >= 7 && hour < 12) {
+                return '上午好！保持好心情';
+            } else if (hour >= 12 && hour < 14) {
+                return '中午好！记得好好吃饭';
+            } else if (hour >= 14 && hour < 18) {
+                return '下午好！继续加油';
+            } else if (hour >= 18 && hour < 21) {
+                return '晚上好！今天过得怎么样？';
+            } else if (hour >= 21 && hour < 23) {
+                return '夜深了，准备休息了吗？';
+            } else {
+                return '夜已经深了，该睡觉了';
+            }
+        }
+            
+        // 初始化问候语元素
+        function initGreetingElement() {
+            // 检查问候语元素是否已存在
+            let greetingElement = document.getElementById('time-greeting');
+            
+            if (!greetingElement) {
+                // 创建问候语容器
+                const greetingContainer = document.createElement('div');
+                greetingContainer.className = 'greeting-container';
+                
+                // 创建问候语元素
+                greetingElement = document.createElement('div');
+                greetingElement.id = 'time-greeting';
+                greetingElement.className = 'time-greeting';
+                
+                // 添加到容器
+                greetingContainer.appendChild(greetingElement);
+                
+                // 插入到header-info中
+                const headerInfo = document.querySelector('.header-info');
+                const countdownContainer = document.querySelector('.countdown-container');
+                headerInfo.insertBefore(greetingContainer, countdownContainer);
+            }
+            
+            return greetingElement;
+        }
+            // 实时日期时间和春节倒计时功能
+        function updateDateTime() {
+            const now = new Date();
+            
+            // 更新问候语
+            const greetingElement = initGreetingElement();
+            greetingElement.textContent = getGreetingByTime();
+            
+            // 格式化日期：年月日，星期几（在日期和星期之间添加空格）
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            
+            // 自定义格式化日期，在日期和星期之间添加空格
+            const dateStr = `${year}年${month}月${day}日  ${weekday}`;
+            document.getElementById('current-date').textContent = dateStr;
+            
+            
+            // 显示节假日信息
+            const holidayInfo = getHolidayInfo(now);
+            document.getElementById('holiday-info').textContent = holidayInfo ? `🎯 ${holidayInfo}` : '';
+            
+            // 格式化时间：时分秒
+            const timeStr = now.toLocaleTimeString('zh-CN', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            });
+            document.getElementById('current-time').textContent = timeStr;
+            
+            // 计算春节倒计时
+            const currentYear = now.getFullYear();
+            let springFestivalYear = currentYear;
+            
+            // 确定春节日期（2025-2030年的春节日期）
+            let springFestivalDate;
+            if (currentYear === 2025) {
+                springFestivalDate = new Date(2025, 0, 29); // 1月29日
+            } else if (currentYear === 2026) {
+                springFestivalDate = new Date(2026, 1, 17); // 2月17日
+            } else if (currentYear === 2027) {
+                springFestivalDate = new Date(2027, 1, 6); // 2月6日
+            } else if (currentYear === 2028) {
+                springFestivalDate = new Date(2028, 0, 26); // 1月26日
+            } else if (currentYear === 2029) {
+                springFestivalDate = new Date(2029, 1, 13); // 2月13日
+            } else if (currentYear === 2030) {
+                springFestivalDate = new Date(2030, 1, 3); // 2月3日
+            } else {
+                // 默认使用2025年春节日期
+                springFestivalDate = new Date(2025, 0, 29);
+            }
+            
+            // 如果今年的春节已过，计算明年春节
+            if (now > springFestivalDate) {
+                const nextYear = springFestivalYear + 1;
+                if (nextYear === 2026) {
+                    springFestivalDate = new Date(2026, 1, 17);
+                } else if (nextYear === 2027) {
+                    springFestivalDate = new Date(2027, 1, 6);
+                } else if (nextYear === 2028) {
+                    springFestivalDate = new Date(2028, 0, 26);
+                } else if (nextYear === 2029) {
+                    springFestivalDate = new Date(2029, 1, 13);
+                } else if (nextYear === 2030) {
+                    springFestivalDate = new Date(2030, 1, 3);
+                } else {
+                    springFestivalDate = new Date(nextYear, 0, 29);
+                }
+                springFestivalYear = nextYear;
+            }
+            
+            // 计算倒计时
+            const diffTime = springFestivalDate - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('spring-festival-countdown').textContent = 
+                `距离${springFestivalYear}年春节还有 ${diffDays} 天`;
+            
+            // 更新生日倒计时
+            updateBirthdayCountdown();
+        }
+        
+        // 计算生日倒计时
+        function calculateBirthdayCountdown(birthdayStr, username) {
+            if (!birthdayStr) return '';
+            
+            const now = new Date();
+            
+            // 直接解析用户设置的下一次生日日期
+            const birthdayDate = new Date(birthdayStr);
+            
+            // 计算距离下次生日的时间差
+            const diffTime = birthdayDate - now;
+            
+            // 如果设置的日期已过期，提示用户更新
+            if (diffTime < 0) {
+                return `${username}：生日已过，请更新下次生日时间`;
+            }
+            
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            // 如果今天是生日
+            if (diffDays === 0) {
+                return `${username}，生日快乐！🎉`;
+            }
+            
+            return `距离${username}生日还有 ${diffDays} 天`;
+        }
+        
+        // 更新生日倒计时显示
+        function updateBirthdayCountdown() {
+            const birthday1 = localStorage.getItem('birthday1');
+            const birthday2 = localStorage.getItem('birthday2');
+            const username1 = localStorage.getItem('username1') || '用户1';
+            const username2 = localStorage.getItem('username2') || '用户2';
+            
+            // 更新第一个用户的生日倒计时
+            if (birthday1) {
+                const countdownStr1 = calculateBirthdayCountdown(birthday1, username1);
+                document.getElementById('birthday-countdown-1').textContent = countdownStr1;
+            } else {
+                document.getElementById('birthday-countdown-1').textContent = '';
+            }
+            
+            // 更新第二个用户的生日倒计时
+            if (birthday2) {
+                const countdownStr2 = calculateBirthdayCountdown(birthday2, username2);
+                document.getElementById('birthday-countdown-2').textContent = countdownStr2;
+            } else {
+                document.getElementById('birthday-countdown-2').textContent = '';
+            }
+        }
+        
+        // 初始化更新一次
+        updateDateTime();
+        
+        // 每秒更新一次
+        setInterval(updateDateTime, 1000);
+        
+        // 图片压缩功能
+        function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.8) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        let width = img.width;
+                        let height = img.height;
+
+                        // 调整尺寸
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = height * (maxWidth / width);
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = width * (maxHeight / height);
+                                height = maxHeight;
+                            }
+                        }
+
+                        // 创建Canvas进行压缩
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // 转换为Base64
+                        const compressedDataUrl = canvas.toDataURL(file.type || 'image/jpeg', quality);
+                        resolve(compressedDataUrl);
+                    };
+                };
+            });
+        }
+
+        // 文件预览功能（包含压缩）
+        async function setupFilePreview(fileInput, fileNameEl, previewContainer) {
+            fileInput.addEventListener('change', async function() {
+                if (this.files && this.files[0]) {
+                    fileNameEl.textContent = this.files[0].name;
+                    
+                    // 压缩图片
+                    const compressedDataUrl = await compressImage(this.files[0]);
+                    
+                    previewContainer.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = compressedDataUrl;
+                    img.className = 'preview-img';
+                    previewContainer.appendChild(img);
+                } else {
+                    fileNameEl.textContent = '未选择文件';
+                    previewContainer.innerHTML = '';
+                }
+            });
+        }
+        
+        // 设置各个餐食照片预览
+        setupFilePreview(breakfastPhoto, document.getElementById('breakfast-name'), document.getElementById('breakfast-preview'));
+        setupFilePreview(lunchPhoto, document.getElementById('lunch-name'), document.getElementById('lunch-preview'));
+        setupFilePreview(dinnerPhoto, document.getElementById('dinner-name'), document.getElementById('dinner-preview'));
+        
+        // 图片点击放大功能
+        weightTableBody.addEventListener('click', function(e) {
+            if (e.target.classList.contains('meal-photo-thumbnail')) {
+                modalImage.src = e.target.src;
+                imageModal.style.display = 'flex';
+            }
+        });
+        
+        // 关闭图片预览
+        closeModal.addEventListener('click', function() {
+            imageModal.style.display = 'none';
+        });
+        
+        // 点击图片外区域关闭预览
+        imageModal.addEventListener('click', function(e) {
+            if (e.target === imageModal) {
+                imageModal.style.display = 'none';
+            }
+        });
+        
+        // 从localStorage加载数据
+        function loadRecords() {
+            const records = JSON.parse(localStorage.getItem('weightRecords') || '[]');
+            return records;
+        }
+        
+        // 保存数据到localStorage
+        function saveRecords(records) {
+            localStorage.setItem('weightRecords', JSON.stringify(records));
+        }
+        
+        // 从localStorage加载运动记录
+        function loadExerciseRecords() {
+            const records = JSON.parse(localStorage.getItem('exerciseRecords') || '[]');
+            return records;
+        }
+        
+        // 保存运动记录到localStorage
+        function saveExerciseRecords(records) {
+            localStorage.setItem('exerciseRecords', JSON.stringify(records));
+        }
+
+        // 上传数据到GitHub
+
+        
+        // 渲染表格
+        function renderTable() {
+            const records = loadRecords();
+            
+            // 按日期倒序排列
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 按日期和人员分组
+            const groupedRecords = {};
+            records.forEach(record => {
+                const key = `${record.date}_${record.person}`;
+                if (!groupedRecords[key]) {
+                    groupedRecords[key] = {
+                        date: record.date,
+                        person: record.person,
+                        morning: null,
+                        evening: null,
+                        breakfast: null,
+                        lunch: null,
+                        dinner: null
+                    };
+                }
+                
+                // 设置体重数据
+                if (record.time === 'morning') {
+                    groupedRecords[key].morning = record.weight;
+                } else {
+                    groupedRecords[key].evening = record.weight;
+                }
+                
+                // 设置照片数据（保留第一个上传的照片）
+                if (record.breakfast && !groupedRecords[key].breakfast) groupedRecords[key].breakfast = record.breakfast;
+                if (record.lunch && !groupedRecords[key].lunch) groupedRecords[key].lunch = record.lunch;
+                if (record.dinner && !groupedRecords[key].dinner) groupedRecords[key].dinner = record.dinner;
+            });
+            
+            // 筛选出11月3号及以后的记录
+            const filteredRecords = Object.values(groupedRecords).filter(record => {
+                const recordDate = new Date(record.date);
+                const targetDate = new Date(new Date().getFullYear(), 10, 3); // 设置起始日期为11月3号
+                return recordDate >= targetDate;
+            });
+            
+            const groupedArray = filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (groupedArray.length === 0) {
+                weightTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #999; padding: 40px;">暂无记录，请先添加体重数据</td>
+                    </tr>
+                `;
+                updateStats([]);
+                updateChart([]);
+                return;
+            }
+            
+            // 更新统计信息（直接传递已加载的记录）
+            updateStats(records);
+            
+            // 更新图表（直接传递已加载的记录）
+            updateChart(records);
+            
+            // 生成表格内容
+            weightTableBody.innerHTML = '';
+            
+            // 获取用户隐藏设置
+            const hideUser1 = localStorage.getItem('hideUser1') === 'true';
+            const hideUser2 = localStorage.getItem('hideUser2') === 'true';
+            
+            // 为了计算夜间消耗，先创建一个按日期和人员索引的记录映射
+            const recordMap = {};
+            groupedArray.forEach(g => {
+                recordMap[`${g.date}_${g.person}`] = g;
+            });
+            
+            groupedArray.forEach(group => {
+                // 检查用户是否隐藏
+                if ((group.person === '1' && hideUser1) || (group.person === '2' && hideUser2)) {
+                    return; // 跳过隐藏用户的记录
+                }
+                
+                // 计算夜间消耗（早晨体重减去前一天晚上体重）
+                let nightConsumption = '-';
+                if (group.morning) {
+                    // 获取前一天的日期
+                    const currentDate = new Date(group.date);
+                    const yesterday = new Date(currentDate);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = yesterday.toISOString().split('T')[0]; // 格式化为YYYY-MM-DD
+                    
+                    // 查找前一天晚上的体重记录
+                    const yesterdayRecord = recordMap[`${yesterdayStr}_${group.person}`];
+                    if (yesterdayRecord && yesterdayRecord.evening) {
+                        // 计算绝对值，夜间消耗不可能为负，不需要正负号
+                        nightConsumption = Math.abs(group.morning - yesterdayRecord.evening).toFixed(1);
+                    }
+                }
+                
+                // 统一使用绿色显示夜间消耗
+                const changeClass = nightConsumption !== '-' ? 'style="color: #4CAF50;"' : '';
+                
+                const row = document.createElement('tr');
+                row.style.verticalAlign = 'middle';
+                row.innerHTML = `
+                    <td style="vertical-align: middle;">${formatDate(group.date)}</td>
+                    <td class="person${group.person}" style="vertical-align: middle;">${getUsername(group.person)}</td>
+                    <td class="weight-morning" style="vertical-align: middle;">${group.morning || '-'}</td>
+                    <td class="weight-evening" style="vertical-align: middle;">${group.evening || '-'}</td>
+                    <td ${changeClass} style="vertical-align: middle;">${nightConsumption}</td>
+                    <td style="vertical-align: middle;">${group.breakfast ? `<img src="${group.breakfast}" alt="早餐" class="meal-photo-thumbnail">` : '-'}</td>
+                    <td style="vertical-align: middle;">${group.lunch ? `<img src="${group.lunch}" alt="午餐" class="meal-photo-thumbnail">` : '-'}</td>
+                    <td style="vertical-align: middle;">${group.dinner ? `<img src="${group.dinner}" alt="晚餐" class="meal-photo-thumbnail">` : '-'}</td>
+                    <td style="display: flex; justify-content: center; align-items: center; padding: 10px; gap: 10px; min-height: 100px; vertical-align: middle;">
+                        <button class="edit-btn" data-date="${group.date}" data-person="${group.person}" style="
+                            background: #2196F3;
+                            color: white;
+                            border: none;
+                            padding: 8px 16px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            transition: background 0.3s ease;
+                            flex: 1;
+                            min-width: 60px;
+                            text-align: center;
+                        ">修改</button>
+                        <button class="delete-btn" data-date="${group.date}" data-person="${group.person}" style="
+                            background: #f44336;
+                            color: white;
+                            border: none;
+                            padding: 8px 16px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            transition: background 0.3s ease;
+                            flex: 1;
+                            min-width: 60px;
+                            text-align: center;
+                        ">删除</button>
+                    </td>
+                `;
+                weightTableBody.appendChild(row);
+            });
+            
+            // 添加修改按钮事件
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dateToEdit = this.getAttribute('data-date');
+                    const personToEdit = this.getAttribute('data-person');
+                    editRecord(dateToEdit, personToEdit);
+                });
+            });
+            
+            // 添加删除按钮事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dateToDelete = this.getAttribute('data-date');
+                    const personToDelete = this.getAttribute('data-person');
+                    if (confirm('确定要删除这条记录吗？')) {
+                        deleteRecord(dateToDelete, personToDelete);
+                    }
+                });
+            });
+        }
+        
+        // 修改记录
+        function editRecord(date, person) {
+            const records = loadRecords();
+            
+            // 获取该日期和人员的早晨和晚上记录
+            const morningRecord = records.find(r => r.date === date && r.person === person && r.time === 'morning');
+            const eveningRecord = records.find(r => r.date === date && r.person === person && r.time === 'evening');
+            
+            // 设置表单日期和人员
+            document.getElementById('record-date').value = date;
+            document.getElementById('person').value = person;
+            
+            // 如果有早晨记录，优先填充早晨记录
+            if (morningRecord) {
+                document.getElementById('weight-time').value = 'morning';
+                document.getElementById('weight').value = morningRecord.weight;
+                
+                // 填充照片预览
+                if (morningRecord.breakfast) {
+                    const breakfastPreview = document.getElementById('breakfast-preview');
+                    breakfastPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = morningRecord.breakfast;
+                    img.className = 'preview-img';
+                    breakfastPreview.appendChild(img);
+                    document.getElementById('breakfast-name').textContent = '早餐照片已加载';
+                }
+                
+                if (morningRecord.lunch) {
+                    const lunchPreview = document.getElementById('lunch-preview');
+                    lunchPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = morningRecord.lunch;
+                    img.className = 'preview-img';
+                    lunchPreview.appendChild(img);
+                    document.getElementById('lunch-name').textContent = '午餐照片已加载';
+                }
+                
+                if (morningRecord.dinner) {
+                    const dinnerPreview = document.getElementById('dinner-preview');
+                    dinnerPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = morningRecord.dinner;
+                    img.className = 'preview-img';
+                    dinnerPreview.appendChild(img);
+                    document.getElementById('dinner-name').textContent = '晚餐照片已加载';
+                }
+            } 
+            // 否则填充晚上记录
+            else if (eveningRecord) {
+                document.getElementById('weight-time').value = 'evening';
+                document.getElementById('weight').value = eveningRecord.weight;
+                
+                // 填充照片预览
+                if (eveningRecord.breakfast) {
+                    const breakfastPreview = document.getElementById('breakfast-preview');
+                    breakfastPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = eveningRecord.breakfast;
+                    img.className = 'preview-img';
+                    breakfastPreview.appendChild(img);
+                    document.getElementById('breakfast-name').textContent = '早餐照片已加载';
+                }
+                
+                if (eveningRecord.lunch) {
+                    const lunchPreview = document.getElementById('lunch-preview');
+                    lunchPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = eveningRecord.lunch;
+                    img.className = 'preview-img';
+                    lunchPreview.appendChild(img);
+                    document.getElementById('lunch-name').textContent = '午餐照片已加载';
+                }
+                
+                if (eveningRecord.dinner) {
+                    const dinnerPreview = document.getElementById('dinner-preview');
+                    dinnerPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = eveningRecord.dinner;
+                    img.className = 'preview-img';
+                    dinnerPreview.appendChild(img);
+                    document.getElementById('dinner-name').textContent = '晚餐照片已加载';
+                }
+            }
+            
+            // 滚动到表单区域
+            document.getElementById('input-section').scrollIntoView({ behavior: 'smooth' });
+            
+            // 提示用户
+            alert('已加载记录，请修改并点击提交按钮更新');
+        }
+        
+        // 删除记录
+        function deleteRecord(date, person) {
+            let records = loadRecords();
+            records = records.filter(record => !(record.date === date && record.person === person));
+            saveRecords(records);
+            renderTable();
+        }
+        
+        // 计算BMI指数
+        function calculateBMI(weight, height) {
+            if (!weight || !height) return '0.0';
+            const heightInMeters = height / 100;
+            return (weight / (heightInMeters * heightInMeters)).toFixed(1);
+        }
+        
+        // 获取BMI评价
+        function getBMIStatus(bmi) {
+            bmi = parseFloat(bmi);
+            if (bmi < 18.5) return { text: '偏瘦', color: '#2196F3' };
+            if (bmi < 24) return { text: '正常', color: '#4CAF50' };
+            if (bmi < 28) return { text: '超重', color: '#FF9800' };
+            return { text: '肥胖', color: '#f44336' };
+        }
+        
+        // 更新统计信息
+        function updateStats(records) {
+            // 获取用户隐藏设置
+            const hideUser1 = localStorage.getItem('hideUser1') === 'true';
+            const hideUser2 = localStorage.getItem('hideUser2') === 'true';
+            
+            // 隐藏/显示对应的用户统计区块
+            document.getElementById('user-stats-1').style.display = hideUser1 ? 'none' : 'block';
+            document.getElementById('user-stats-2').style.display = hideUser2 ? 'none' : 'block';
+            
+            // 初始化统计显示
+            currentWeightEl1.textContent = '0.0';
+            weightChangeEl1.textContent = '0.0';
+            bmiEl1.textContent = '0.0';
+            targetRemainingEl1.textContent = '0.0';
+            currentWeightEl2.textContent = '0.0';
+            weightChangeEl2.textContent = '0.0';
+            bmiEl2.textContent = '0.0';
+            targetRemainingEl2.textContent = '0.0';
+            weightChangeEl1.style.color = '#333';
+            weightChangeEl2.style.color = '#333';
+            bmiEl1.style.color = '#333';
+            bmiEl2.style.color = '#333';
+            targetRemainingEl1.style.color = '#333';
+            targetRemainingEl2.style.color = '#333';
+            bmiStatusEl1.textContent = '';
+            bmiStatusEl2.textContent = '';
+            
+            if (records.length === 0) {
+                return;
+            }
+            
+            // 分别处理两个人的数据
+            for (let personId = 1; personId <= 2; personId++) {
+                const personRecords = records.filter(record => record.person === personId.toString());
+                if (personRecords.length === 0) continue;
+                
+                // 按日期排序
+                const sortedRecords = [...personRecords].sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                // 获取最新记录
+                const latestRecords = sortedRecords.filter(r => r.date === sortedRecords[sortedRecords.length - 1].date);
+                let currentWeight = null;
+                
+                // 优先使用晚上体重，如果没有则使用早晨体重
+                const latestEvening = latestRecords.find(r => r.time === 'evening');
+                const latestMorning = latestRecords.find(r => r.time === 'morning');
+                
+                if (latestEvening) currentWeight = latestEvening.weight;
+                else if (latestMorning) currentWeight = latestMorning.weight;
+                
+                // 获取最早记录
+                const earliestRecords = sortedRecords.filter(r => r.date === sortedRecords[0].date);
+                let startWeight = null;
+                
+                // 优先使用早晨体重，如果没有则使用晚上体重
+                const earliestMorning = earliestRecords.find(r => r.time === 'morning');
+                const earliestEvening = earliestRecords.find(r => r.time === 'evening');
+                
+                if (earliestMorning) startWeight = earliestMorning.weight;
+                else if (earliestEvening) startWeight = earliestEvening.weight;
+                
+                if (currentWeight && startWeight) {
+                    const weightChange = (currentWeight - startWeight).toFixed(1);
+                    const height = localStorage.getItem(`height${personId}`) || (personId === 1 ? '170' : '160');
+                    const targetWeight = localStorage.getItem(`target${personId}`) || (personId === 1 ? '65' : '55');
+                    const bmi = calculateBMI(currentWeight, height);
+                    const bmiStatus = getBMIStatus(bmi);
+                    const targetRemaining = (currentWeight - targetWeight).toFixed(1);
+                    
+                    const currentWeightEl = personId === 1 ? currentWeightEl1 : currentWeightEl2;
+                    const weightChangeEl = personId === 1 ? weightChangeEl1 : weightChangeEl2;
+                    const bmiEl = personId === 1 ? bmiEl1 : bmiEl2;
+                    const bmiStatusEl = personId === 1 ? bmiStatusEl1 : bmiStatusEl2;
+                    const targetRemainingEl = personId === 1 ? targetRemainingEl1 : targetRemainingEl2;
+                    
+                    currentWeightEl.textContent = currentWeight;
+                    weightChangeEl.textContent = weightChange > 0 ? `+${weightChange}` : weightChange;
+                    weightChangeEl.style.color = weightChange < 0 ? '#4CAF50' : weightChange > 0 ? '#f44336' : '#333';
+                    bmiEl.textContent = bmi;
+                    bmiEl.style.color = bmiStatus.color;
+                    bmiStatusEl.textContent = bmiStatus.text;
+                    bmiStatusEl.style.color = bmiStatus.color;
+                    bmiStatusEl.style.fontWeight = 'bold';
+                    
+                    // 目标体重剩余显示（不带正负号）
+                     const absRemaining = Math.abs(parseFloat(targetRemaining)).toFixed(1);
+                     targetRemainingEl.textContent = absRemaining;
+                     // 如果当前体重大于目标体重，显示红色（还需减重）；如果小于，显示绿色（已达标或超出目标）；相等显示灰色
+                     if (Math.abs(parseFloat(targetRemaining)) < 0.1) {
+                         targetRemainingEl.style.color = '#333';
+                     } else if (parseFloat(targetRemaining) > 0) {
+                         targetRemainingEl.style.color = '#f44336';
+                     } else {
+                         targetRemainingEl.style.color = '#4CAF50';
+                     }
+                }
+            }
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            const weekday = weekdays[date.getDay()];
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${weekday}`;
+        }
+        
+        // 更新图表
+        function updateChart(records) {
+            // 如果没有记录，销毁现有图表
+            if (records.length === 0) {
+                if (weightChart) {
+                    weightChart.destroy();
+                    weightChart = null;
+                }
+                return;
+            }
+            
+            // 获取当前选择的用户
+            let currentUser = 'all';
+            if (showShnBtn.classList.contains('active')) currentUser = '1';
+            if (showYysBtn.classList.contains('active')) currentUser = '2';
+            
+            // 准备图表数据
+            const chartData = prepareChartData(records, 'all', currentUser);
+            
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            
+            // 如果图表已存在，先销毁
+            if (weightChart) {
+                weightChart.destroy();
+            }
+            
+            // 创建新图表
+            weightChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: chartData.datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '体重变化趋势图',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' kg';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '日期'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '体重 (kg)'
+                            },
+                            beginAtZero: false,
+                            min: parseFloat(localStorage.getItem('minWeight')) || 50,
+                            max: parseFloat(localStorage.getItem('maxWeight')) || 70,
+                            grid: {
+                                borderDash: [5, 5]
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.3
+                        },
+                        point: {
+                            radius: 4,
+                            hoverRadius: 6
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 获取用户名，优先从localStorage读取，默认使用SHN和YYS
+        function getUsername(personId) {
+            const username1 = localStorage.getItem('username1') || 'SHN';
+            const username2 = localStorage.getItem('username2') || 'YYS';
+            return personId === '1' ? username1 : username2;
+        }
+        
+        // 初始化统计标签
+        function initStatLabels() {
+            const username1 = getUsername('1');
+            const username2 = getUsername('2');
+            
+            // 设置用户标题
+            userTitleEl1.textContent = `${username1}的体重数据`;
+            userTitleEl2.textContent = `${username2}的体重数据`;
+            
+            // 设置统计标签
+            document.getElementById('stat-label1').textContent = `当前体重(kg)`;
+            document.getElementById('stat-label2').textContent = `总体变化(kg)`;
+            document.getElementById('stat-label3').textContent = `BMI指数`;
+            document.getElementById('stat-label4').textContent = `当前体重(kg)`;
+            document.getElementById('stat-label5').textContent = `总体变化(kg)`;
+            document.getElementById('stat-label6').textContent = `BMI指数`;
+            document.getElementById('stat-label-target1').textContent = `距离目标体重(kg)`;
+            document.getElementById('stat-label-target2').textContent = `距离目标体重(kg)`;
+            
+            // 同时更新选择框选项
+            document.querySelector('#person option[value="1"]').textContent = username1;
+            document.querySelector('#person option[value="2"]').textContent = username2;
+        }
+        
+        // 初始化设置按钮事件
+        document.getElementById('settingsBtn').addEventListener('click', function() {
+            // 打开模态框时，显示当前用户名、身高、目标体重和生日
+            document.getElementById('username1').value = localStorage.getItem('username1') || 'SHN';
+            document.getElementById('height1').value = localStorage.getItem('height1') || '170';
+            document.getElementById('target1').value = localStorage.getItem('target1') || '65';
+            document.getElementById('birthday1').value = localStorage.getItem('birthday1') || '';
+            document.getElementById('username2').value = localStorage.getItem('username2') || 'YYS';
+            document.getElementById('height2').value = localStorage.getItem('height2') || '160';
+            document.getElementById('target2').value = localStorage.getItem('target2') || '55';
+            document.getElementById('birthday2').value = localStorage.getItem('birthday2') || '';
+            // 加载上传链接
+            document.getElementById('upload-link').value = localStorage.getItem('uploadLink') || '';
+            // 加载JSON体重数据指向链接
+            document.getElementById('json-link').value = localStorage.getItem('jsonLink') || '';
+            
+            // 加载用户隐藏设置
+            const hideUser1 = localStorage.getItem('hideUser1') === 'true';
+            const hideUser2 = localStorage.getItem('hideUser2') === 'true';
+            document.getElementById('hideUser1').checked = hideUser1;
+            document.getElementById('hideUser2').checked = hideUser2;
+            // 加载体重范围设置
+            document.getElementById('minWeight').value = localStorage.getItem('minWeight') || '';
+            document.getElementById('maxWeight').value = localStorage.getItem('maxWeight') || '';
+            
+            document.getElementById('settingsModal').style.display = 'flex';
+        });
+        
+        // 更新运动记录中的用户名
+        function updateExerciseSelectOptions() {
+            const username1 = getUsername('1');
+            const username2 = getUsername('2');
+            
+            if (document.getElementById('exercise-person')) {
+                document.querySelector('#exercise-person option[value="1"]').textContent = username1;
+                document.querySelector('#exercise-person option[value="2"]').textContent = username2;
+            }
+        }
+        
+        // 取消按钮事件
+        document.getElementById('cancelSettings').addEventListener('click', function() {
+            document.getElementById('settingsModal').style.display = 'none';
+        });
+        
+        // 上传数据按钮事件
+        document.getElementById('upload-data-btn').addEventListener('click', function() {
+            const uploadUrl = localStorage.getItem('uploadLink');
+            if (!uploadUrl) {
+                alert('请先在设置中配置上传链接');
+                return;
+            }
+            // 打开配置的网页链接
+            window.open(uploadUrl, '_blank');
+        });
+
+        // 保存设置事件
+        document.getElementById('saveSettings').addEventListener('click', function() {
+            const username1 = document.getElementById('username1').value.trim() || 'SHN';
+            const height1 = document.getElementById('height1').value.trim() || '170';
+            const target1 = document.getElementById('target1').value.trim() || '65';
+            const birthday1 = document.getElementById('birthday1').value.trim();
+            const username2 = document.getElementById('username2').value.trim() || 'YYS';
+            const height2 = document.getElementById('height2').value.trim() || '160';
+            const target2 = document.getElementById('target2').value.trim() || '55';
+            const birthday2 = document.getElementById('birthday2').value.trim();
+            
+            localStorage.setItem('username1', username1);
+            localStorage.setItem('height1', height1);
+            localStorage.setItem('target1', target1);
+            if (birthday1) {
+                localStorage.setItem('birthday1', birthday1);
+            }
+            localStorage.setItem('username2', username2);
+            localStorage.setItem('height2', height2);
+            localStorage.setItem('target2', target2);
+            if (birthday2) {
+                localStorage.setItem('birthday2', birthday2);
+            }
+            // 保存上传链接
+            const uploadLink = document.getElementById('upload-link').value.trim();
+            localStorage.setItem('uploadLink', uploadLink);
+            // 保存JSON体重数据指向链接
+            const jsonLink = document.getElementById('json-link').value.trim();
+            localStorage.setItem('jsonLink', jsonLink);
+            
+            // 保存用户隐藏设置
+            const hideUser1 = document.getElementById('hideUser1').checked;
+            const hideUser2 = document.getElementById('hideUser2').checked;
+            localStorage.setItem('hideUser1', hideUser1);
+            localStorage.setItem('hideUser2', hideUser2);
+            // 保存体重范围设置
+            const minWeight = document.getElementById('minWeight').value.trim();
+            const maxWeight = document.getElementById('maxWeight').value.trim();
+            if (minWeight) {
+                localStorage.setItem('minWeight', minWeight);
+            }
+            if (maxWeight) {
+                localStorage.setItem('maxWeight', maxWeight);
+            }
+            
+            // 关闭模态框
+            document.getElementById('settingsModal').style.display = 'none';
+            
+            // 直接重新渲染表格和更新图表
+            renderTable();
+            renderExerciseTable();
+            
+            // 初始化统计标签和选择框选项
+            initStatLabels();
+            updateExerciseSelectOptions();
+        });
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            if (event.target === document.getElementById('settingsModal')) {
+                document.getElementById('settingsModal').style.display = 'none';
+            }
+        });
+        
+        // 准备图表数据
+        function prepareChartData(records, type, user = 'all') {
+            // 按日期排序
+            const sortedRecords = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const dates = [];
+            
+            if (sortedRecords.length > 0) {
+                // 获取记录中的最早和最晚日期
+                const earliestDate = new Date(sortedRecords[0].date);
+                const latestDate = new Date(sortedRecords[sortedRecords.length - 1].date);
+                
+                // 生成从最早日期到最晚日期的所有日期
+                for (let d = new Date(earliestDate); d <= latestDate; d.setDate(d.getDate() + 1)) {
+                    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    dates.push(dateStr);
+                }
+            } else {
+                // 如果没有记录，默认显示最近7天
+                const today = new Date();
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                    dates.push(dateStr);
+                }
+            }
+            
+            const labels = dates.map(formatDate);
+            
+            // 准备数据集
+            const datasets = [];
+            
+            // 根据用户选择和隐藏设置过滤数据
+            const isUserHidden = { '1': localStorage.getItem('hideUser1') === 'true', '2': localStorage.getItem('hideUser2') === 'true' };
+            const showUser1 = !isUserHidden['1'] && (user === 'all' || user === '1');
+            const showUser2 = !isUserHidden['2'] && (user === 'all' || user === '2');
+            
+            // 人员1的早晨和晚上体重
+            if (showUser1 && (type === 'all' || type === 'morning')) {
+                datasets.push({
+                    label: `${getUsername('1')} - 早晨`,
+                    data: getWeightDataForChart(sortedRecords, '1', 'morning', dates),
+                    borderColor: '#2196F3',
+                    backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                    fill: false,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#2196F3',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                });
+            }
+            
+            if (showUser1 && (type === 'all' || type === 'evening')) {
+                datasets.push({
+                    label: `${getUsername('1')} - 晚上`,
+                    data: getWeightDataForChart(sortedRecords, '1', 'evening', dates),
+                    borderColor: '#FF5722',
+                    backgroundColor: 'rgba(255, 87, 34, 0.1)',
+                    fill: false,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#FF5722',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                });
+            }
+            
+            // 人员2的早晨和晚上体重
+            if (showUser2 && (type === 'all' || type === 'morning')) {
+                datasets.push({
+                    label: `${getUsername('2')} - 早晨`,
+                    data: getWeightDataForChart(sortedRecords, '2', 'morning', dates),
+                    borderColor: '#9C27B0',
+                    backgroundColor: 'rgba(156, 39, 176, 0.1)',
+                    fill: false,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#9C27B0',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    borderDash: [5, 5]
+                });
+            }
+            
+            if (showUser2 && (type === 'all' || type === 'evening')) {
+                datasets.push({
+                    label: `${getUsername('2')} - 晚上`,
+                    data: getWeightDataForChart(sortedRecords, '2', 'evening', dates),
+                    borderColor: '#FFC107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                    fill: false,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#FFC107',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    borderDash: [5, 5]
+                });
+            }
+            
+            return { labels, datasets };
+        }
+        
+        // 获取特定人员和时间点的体重数据
+        function getWeightDataForChart(records, person, time, dates) {
+            return dates.map(date => {
+                const record = records.find(r => r.date === date && r.person === person && r.time === time);
+                return record ? record.weight : null;
+            });
+        }
+        
+        // 图表控制按钮事件
+        showAllBtn.addEventListener('click', function() {
+            updateChartDisplay('all');
+        });
+        
+        showMorningBtn.addEventListener('click', function() {
+            updateChartDisplay('morning');
+        });
+        
+        showEveningBtn.addEventListener('click', function() {
+            updateChartDisplay('evening');
+        });
+        
+        showShnBtn.addEventListener('click', function() {
+            // 获取当前时间类型
+            let currentType = 'all';
+            if (showMorningBtn.classList.contains('active')) currentType = 'morning';
+            if (showEveningBtn.classList.contains('active')) currentType = 'evening';
+            updateChartDisplay(currentType, '1');
+        });
+        
+        showYysBtn.addEventListener('click', function() {
+            // 获取当前时间类型
+            let currentType = 'all';
+            if (showMorningBtn.classList.contains('active')) currentType = 'morning';
+            if (showEveningBtn.classList.contains('active')) currentType = 'evening';
+            updateChartDisplay(currentType, '2');
+        });
+        
+        resetChartBtn.addEventListener('click', function() {
+            renderTable();
+        });
+        
+        // 更新图表显示
+        function updateChartDisplay(type, user = 'all') {
+            // 移除所有按钮的active类
+            [showAllBtn, showMorningBtn, showEveningBtn, showShnBtn, showYysBtn].forEach(btn => btn.classList.remove('active'));
+            
+            // 添加当前按钮的active类
+            if (type === 'all') showAllBtn.classList.add('active');
+            else if (type === 'morning') showMorningBtn.classList.add('active');
+            else if (type === 'evening') showEveningBtn.classList.add('active');
+            if (user === '1') showShnBtn.classList.add('active');
+            else if (user === '2') showYysBtn.classList.add('active');
+            
+            // 更新图表数据
+            const records = loadRecords();
+            const chartData = prepareChartData(records, type, user);
+            
+            if (weightChart) {
+                weightChart.data.labels = chartData.labels;
+                weightChart.data.datasets = chartData.datasets;
+                weightChart.update();
+            }
+        }
+        
+        // 清理旧图片数据（保留最近30天）
+        function cleanupOldImages(records) {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            
+            const filteredRecords = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate >= thirtyDaysAgo;
+            });
+            
+            if (filteredRecords.length < records.length) {
+                console.log(`已清理 ${records.length - filteredRecords.length} 条过期记录`);
+                // 使用console.log代替alert，避免打断用户操作
+            }
+            
+            saveRecords(filteredRecords); // 直接保存过滤后的记录
+            return filteredRecords;
+        }
+        
+        // 下载单个图片
+       // 导出数据为JSON文件
+        function exportData() {
+            const weightRecords = loadRecords();
+            const exerciseRecords = loadExerciseRecords();
+            const exportData = {
+                weightRecords,
+                exerciseRecords,
+                settings: {
+                    username1: localStorage.getItem('username1'),
+                    height1: localStorage.getItem('height1'),
+                    target1: localStorage.getItem('target1'),
+                    birthday1: localStorage.getItem('birthday1'),
+                    username2: localStorage.getItem('username2'),
+                    height2: localStorage.getItem('height2'),
+                    target2: localStorage.getItem('target2'),
+                    birthday2: localStorage.getItem('birthday2'),
+                    uploadLink: localStorage.getItem('uploadLink'),
+                    jsonLink: localStorage.getItem('jsonLink')
+                },
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `体重管理数据_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        // 导入JSON数据
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // 合并体重记录，避免重复
+                    let currentWeightRecords = loadRecords();
+                    let importedWeightRecords = importedData.weightRecords || [];
+                    let mergedWeightRecords = [...currentWeightRecords];
+                    
+                    importedWeightRecords.forEach(importedRecord => {
+                        const isDuplicate = mergedWeightRecords.some(existingRecord => 
+                            existingRecord.date === importedRecord.date && 
+                            existingRecord.person === importedRecord.person && 
+                            existingRecord.time === importedRecord.time
+                        );
+                        
+                        if (!isDuplicate) {
+                            mergedWeightRecords.push(importedRecord);
+                        }
+                    });
+                    
+                    // 合并运动记录，避免重复
+                    let currentExerciseRecords = loadExerciseRecords();
+                    let importedExerciseRecords = importedData.exerciseRecords || [];
+                    let mergedExerciseRecords = [...currentExerciseRecords];
+                    
+                    importedExerciseRecords.forEach(importedRecord => {
+                        const isDuplicate = mergedExerciseRecords.some(existingRecord => 
+                            existingRecord.date === importedRecord.date && 
+                            existingRecord.person === importedRecord.person && 
+                            existingRecord.type === importedRecord.type
+                        );
+                        
+                        if (!isDuplicate) {
+                            mergedExerciseRecords.push(importedRecord);
+                        }
+                    });
+                    
+                    // 保存合并后的数据
+                    saveRecords(mergedWeightRecords);
+                    saveExerciseRecords(mergedExerciseRecords);
+                    
+                    // 处理设置数据
+                    if (importedData.settings) {
+                        const settings = importedData.settings;
+                        if (settings.username1) localStorage.setItem('username1', settings.username1);
+                        if (settings.height1) localStorage.setItem('height1', settings.height1);
+                        if (settings.target1) localStorage.setItem('target1', settings.target1);
+                        if (settings.birthday1) localStorage.setItem('birthday1', settings.birthday1);
+                        if (settings.username2) localStorage.setItem('username2', settings.username2);
+                        if (settings.height2) localStorage.setItem('height2', settings.height2);
+                        if (settings.target2) localStorage.setItem('target2', settings.target2);
+                        if (settings.birthday2) localStorage.setItem('birthday2', settings.birthday2);
+                        if (settings.uploadLink) localStorage.setItem('uploadLink', settings.uploadLink);
+                        if (settings.jsonLink) localStorage.setItem('jsonLink', settings.jsonLink);
+                    }
+                    
+                    // 刷新表格
+                    renderTable();
+                    renderExerciseTable();
+                    
+                    alert('数据导入成功！');
+                } catch (error) {
+                    alert('导入失败：JSON格式错误');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+
+        
+        // 表单提交处理
+        weightForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const date = document.getElementById('record-date').value;
+            const person = document.getElementById('person').value;
+            const time = document.getElementById('weight-time').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            
+            // 获取照片数据（Base64格式）
+            let breakfastData = null;
+            let lunchData = null;
+            let dinnerData = null;
+            
+            const breakfastPreview = document.querySelector('#breakfast-preview img');
+            const lunchPreview = document.querySelector('#lunch-preview img');
+            const dinnerPreview = document.querySelector('#dinner-preview img');
+            
+            if (breakfastPreview) breakfastData = breakfastPreview.src;
+            if (lunchPreview) lunchData = lunchPreview.src;
+            if (dinnerPreview) dinnerData = dinnerPreview.src;
+            
+            // 创建记录对象
+            const newRecord = {
+                date: date,
+                person: person,
+                time: time,
+                weight: weight,
+                breakfast: breakfastData,
+                lunch: lunchData,
+                dinner: dinnerData,
+                timestamp: new Date().getTime() // 添加时间戳用于清理
+            };
+            
+            // 获取现有记录
+            let records = loadRecords();
+            
+            // 检查localStorage大小，必要时清理旧数据
+            const storageSize = new Blob([localStorage.getItem('weightRecords')]).size;
+            // 如果存储超过5MB，清理旧数据
+            if (storageSize > 5 * 1024 * 1024) {
+                records = cleanupOldImages(records);
+            }
+            
+            // 检查是否已存在相同日期、人员和时间的记录
+            const existingIndex = records.findIndex(record => 
+                record.date === date && 
+                record.person === person && 
+                record.time === time
+            );
+            
+            if (existingIndex >= 0) {
+                // 更新现有记录
+                if (confirm('该时间点已有记录，是否更新？')) {
+                    records[existingIndex] = newRecord;
+                    saveRecords(records);
+                    alert('记录已更新！');
+                    
+                    // 重置表单中的体重和照片
+                    document.getElementById('weight').value = '';
+                    breakfastPhoto.value = '';
+                    lunchPhoto.value = '';
+                    dinnerPhoto.value = '';
+                    document.getElementById('breakfast-name').textContent = '未选择文件';
+                    document.getElementById('lunch-name').textContent = '未选择文件';
+                    document.getElementById('dinner-name').textContent = '未选择文件';
+                    document.getElementById('breakfast-preview').innerHTML = '';
+                    document.getElementById('lunch-preview').innerHTML = '';
+                    document.getElementById('dinner-preview').innerHTML = '';
+                }
+            } else {
+                // 添加新记录
+                records.push(newRecord);
+                saveRecords(records);
+                alert('记录已保存！');
+                
+                // 重置表单中的体重和照片
+                document.getElementById('weight').value = '';
+                breakfastPhoto.value = '';
+                lunchPhoto.value = '';
+                dinnerPhoto.value = '';
+                document.getElementById('breakfast-name').textContent = '未选择文件';
+                document.getElementById('lunch-name').textContent = '未选择文件';
+                document.getElementById('dinner-name').textContent = '未选择文件';
+                document.getElementById('breakfast-preview').innerHTML = '';
+                document.getElementById('lunch-preview').innerHTML = '';
+                document.getElementById('dinner-preview').innerHTML = '';
+            }
+            
+            // 重新渲染表格
+            renderTable();
+        });
+        
+        // 渲染运动记录表格
+        function renderExerciseTable() {
+            const records = loadExerciseRecords();
+            const exerciseTableBody = document.getElementById('exercise-table-body');
+            
+            // 按日期倒序排列
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (records.length === 0) {
+                exerciseTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #999; padding: 40px;">暂无运动记录，请先添加运动数据</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            exerciseTableBody.innerHTML = '';
+            
+            records.forEach(record => {
+                const tr = document.createElement('tr');
+                const username = record.person === '1' ? getUsername('1') : getUsername('2');
+                const userClass = record.person === '1' ? 'person1' : 'person2';
+                
+                tr.innerHTML = `
+                    <td>${formatDate(record.date)}</td>
+                    <td class="${userClass}">${username}</td>
+                    <td>${record.type}</td>
+                    <td>${record.calories}</td>
+                    <td>${record.note || '-'}</td>
+                    <td>
+                        <button class="delete-exercise-btn" data-timestamp="${record.timestamp}" style="padding: 5px 10px; background-color: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            删除
+                        </button>
+                    </td>
+                `;
+                
+                exerciseTableBody.appendChild(tr);
+            });
+            
+            // 使用事件委托方式绑定删除事件，避免事件绑定问题
+            exerciseTableBody.addEventListener('click', function(e) {
+                if (e.target.classList.contains('delete-exercise-btn')) {
+                    const timestamp = e.target.getAttribute('data-timestamp');
+                    if (confirm('确定要删除这条运动记录吗？')) {
+                        // 确保从localStorage重新获取最新数据
+                        let records = loadExerciseRecords();
+                        // 转换为字符串进行比较，确保类型匹配
+                        records = records.filter(record => String(record.timestamp) !== timestamp);
+                        // 保存更新后的数据
+                        saveExerciseRecords(records);
+                        // 重新渲染表格
+                        renderExerciseTable();
+                    }
+                }
+            });
+        }
+        
+        // 运动表单提交处理
+        const exerciseForm = document.getElementById('exercise-form');
+        if (exerciseForm) {
+            exerciseForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const date = document.getElementById('exercise-date').value;
+                const person = document.getElementById('exercise-person').value;
+                const type = document.getElementById('exercise-type').value.trim();
+                const calories = parseInt(document.getElementById('exercise-calories').value);
+                // 确保卡路里为有效数字，即使为0也可以提交
+                const note = document.getElementById('exercise-note').value.trim();
+                
+                // 创建运动记录对象
+                const newRecord = {
+                    date: date,
+                    person: person,
+                    type: type,
+                    calories: calories,
+                    note: note,
+                    timestamp: new Date().getTime()
+                };
+                
+                // 获取现有记录
+                let records = loadExerciseRecords();
+                
+                // 添加新记录
+                records.push(newRecord);
+                saveExerciseRecords(records);
+                alert('运动记录已保存！');
+                
+                // 重置表单
+                document.getElementById('exercise-type').value = '';
+                document.getElementById('exercise-calories').value = '';
+                document.getElementById('exercise-note').value = '';
+                
+                // 重新渲染运动记录表格
+                renderExerciseTable();
+            });
+        }
+        
+        // 设置运动日期默认值为今天
+        const exerciseDateInput = document.getElementById('exercise-date');
+        if (exerciseDateInput) {
+            exerciseDateInput.valueAsDate = new Date();
+        }
+        
+        // 绑定导出按钮事件
+        document.getElementById('export-images-btn').addEventListener('click', function() {
+            const jsonUrl = localStorage.getItem('jsonLink');
+            if (!jsonUrl) {
+                alert('请先在设置中配置JSON体重数据指向链接');
+                return;
+            }
+            // 打开配置的JSON体重数据网页链接
+            window.open(jsonUrl, '_blank');
+        });
+        
+        // 绑定导出数据按钮事件
+        document.getElementById('export-data-btn').addEventListener('click', exportData);
+        
+        // 绑定导入数据按钮事件
+        document.getElementById('import-data-btn').addEventListener('click', function() {
+            document.getElementById('import-file-input').click();
+        });
+        
+        // 绑定文件输入事件
+        document.getElementById('import-file-input').addEventListener('change', importData);
+        
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+            renderExerciseTable();
+            // 初始化统计标签
+            initStatLabels();
+        });
+    </script>
+    <!-- <p>
+      <a href="#">返回顶部</a>   
+    </p> -->
+     <p>
+        <a href="#" id="backToTop">返回顶部</a>
+    </p>
+    <script>
+        // 平滑滚动返回顶部功能
+        document.getElementById('backToTop').addEventListener('click', function(e) {
+            e.preventDefault(); // 阻止默认的锚点跳转行为
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // 平滑滚动效果
+            });
+        });
+    </script>
+</body>
+</html>
